@@ -1,463 +1,613 @@
-
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0F6E56">
+<title>Трейдинг журнал</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-.app { padding: 12px; max-width: 420px; margin: 0 auto; font-family: var(--font-sans); }
-.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 0.5px solid var(--color-border-tertiary); }
-.header h1 { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
-.sync-badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; background: var(--color-background-secondary); color: var(--color-text-secondary); display: flex; align-items: center; gap: 4px; }
-.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: #9FE1CB; }
-.sync-dot.saving { background: #FAC775; }
-.sync-dot.error { background: #F09595; }
-.stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
-.stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
-.stat-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
-.stat-value { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
-.stat-value.win { color: #1D9E75; }
-.stat-value.loss { color: #D85A30; }
-.tabs { display: flex; gap: 4px; margin-bottom: 16px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 4px; }
-.tab { flex: 1; padding: 7px; font-size: 13px; border: none; background: transparent; color: var(--color-text-secondary); border-radius: 6px; cursor: pointer; font-family: var(--font-sans); transition: all 0.15s; }
-.tab.active { background: var(--color-background-primary); color: var(--color-text-primary); font-weight: 500; border: 0.5px solid var(--color-border-tertiary); }
-.panel { display: none; }
-.panel.active { display: block; }
-.form-group { margin-bottom: 12px; }
-.form-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 5px; display: block; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-select, input[type=text], input[type=date], textarea { width: 100%; padding: 8px 10px; font-size: 14px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); font-family: var(--font-sans); }
-textarea { resize: vertical; min-height: 70px; }
-.direction-toggle, .result-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.dir-btn, .res-btn { padding: 9px; border: 1.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: transparent; font-size: 14px; cursor: pointer; font-family: var(--font-sans); color: var(--color-text-secondary); display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; }
-.dir-btn.long.selected { border-color: #1D9E75; background: #E1F5EE; color: #0F6E56; }
-.dir-btn.short.selected { border-color: #D85A30; background: #FAECE7; color: #993C1D; }
-.res-btn.win.selected { border-color: #1D9E75; background: #E1F5EE; color: #0F6E56; }
-.res-btn.loss.selected { border-color: #D85A30; background: #FAECE7; color: #993C1D; }
-.tv-link-wrap { position: relative; }
-.tv-link-wrap input { padding-right: 36px; }
-.tv-link-status { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; }
-.tv-preview { margin-top: 6px; display: none; border-radius: var(--border-radius-md); overflow: hidden; border: 0.5px solid var(--color-border-tertiary); }
-.tv-preview a { display: flex; align-items: center; gap: 8px; padding: 8px 10px; text-decoration: none; color: var(--color-text-primary); background: var(--color-background-secondary); font-size: 13px; }
-.save-btn { width: 100%; padding: 12px; background: var(--color-text-primary); color: var(--color-background-primary); border: none; border-radius: var(--border-radius-md); font-size: 15px; font-weight: 500; cursor: pointer; font-family: var(--font-sans); margin-top: 4px; }
-.save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.trade-list { display: flex; flex-direction: column; gap: 8px; }
-.trade-item { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 12px; cursor: pointer; }
-.trade-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-.trade-instrument { font-weight: 500; font-size: 15px; color: var(--color-text-primary); }
-.trade-date { font-size: 12px; color: var(--color-text-secondary); }
-.trade-meta { display: flex; gap: 6px; flex-wrap: wrap; }
-.badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 500; }
-.badge-long { background: #E1F5EE; color: #0F6E56; }
-.badge-short { background: #FAECE7; color: #993C1D; }
-.badge-win { background: #E1F5EE; color: #0F6E56; }
-.badge-loss { background: #FAECE7; color: #993C1D; }
-.badge-tf, .badge-session { background: var(--color-background-secondary); color: var(--color-text-secondary); }
-.badge-tv { background: #131722; color: #B2B5BE; }
-.trade-notes { font-size: 12px; color: var(--color-text-secondary); margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.empty-state { text-align: center; padding: 40px 20px; color: var(--color-text-secondary); font-size: 14px; }
-.modal-overlay { display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 100; border-radius: var(--border-radius-lg); align-items: flex-start; justify-content: center; padding-top: 20px; min-height: 600px; }
-.modal-overlay.open { display: flex; }
-.modal { background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); width: 94%; max-width: 380px; max-height: 80vh; overflow-y: auto; }
-.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); position: sticky; top: 0; background: var(--color-background-primary); }
-.modal-body { padding: 16px; }
-.close-btn { width: 28px; height: 28px; border: 0.5px solid var(--color-border-secondary); border-radius: 50%; background: transparent; cursor: pointer; color: var(--color-text-secondary); display: flex; align-items: center; justify-content: center; }
-.winrate-bar-wrap { margin-top: 6px; height: 5px; background: var(--color-background-primary); border-radius: 10px; overflow: hidden; }
-.winrate-bar { height: 100%; background: #1D9E75; border-radius: 10px; transition: width 0.4s; }
-.filter-row { display: flex; gap: 6px; margin-bottom: 12px; }
-.filter-row select { font-size: 12px; padding: 6px 8px; }
-.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--color-border-tertiary); border-top-color: var(--color-text-secondary); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: -2px; margin-right: 4px; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.tv-chart-link { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #131722; color: #B2B5BE; border-radius: var(--border-radius-md); font-size: 13px; text-decoration: none; margin-bottom: 12px; }
-.tv-chart-link:hover { background: #1E2130; }
-.error-msg { background: #FCEBEB; color: #A32D2D; border: 0.5px solid #F09595; border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 13px; margin-bottom: 12px; display: none; }
-optgroup { font-size: 11px; color: var(--color-text-secondary); }
-</style>
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f0;
+    --bg-tertiary: #eeede8;
+    --text-primary: #1a1a18;
+    --text-secondary: #6b6b67;
+    --border: rgba(0,0,0,0.12);
+    --border-md: rgba(0,0,0,0.22);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1c1c1e;
+      --bg-secondary: #2c2c2e;
+      --bg-tertiary: #3a3a3c;
+      --text-primary: #f2f2f7;
+      --text-secondary: #8e8e93;
+      --border: rgba(255,255,255,0.10);
+      --border-md: rgba(255,255,255,0.20);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; min-height: 100vh; background: var(--bg-tertiary); font-family: var(--font); color: var(--text-primary); }
+  .app { width: 100%; max-width: 480px; margin: 0 auto; padding: 16px 16px 32px; }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 38px; height: 38px; background: #0F6E56; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo h1 { font-size: 17px; font-weight: 600; color: var(--text-primary); }
+  .logo p { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+  .sync-pill { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg-secondary); border-radius: 20px; border: 0.5px solid var(--border); }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #1D9E75; flex-shrink: 0; transition: background .3s; }
+  .sync-dot.saving { background: #EF9F27; }
+  .sync-dot.error { background: #E24B4A; }
+  .sync-text { font-size: 11px; color: var(--text-secondary); }
+  .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .stat { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 14px 16px; }
+  .stat-label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .stat-val { font-size: 26px; font-weight: 600; color: var(--text-primary); }
+  .stat-val.green { color: #1D9E75; }
+  .wr-bar { height: 4px; background: var(--border); border-radius: 4px; margin-top: 8px; overflow: hidden; }
+  .wr-fill { height: 100%; background: #1D9E75; border-radius: 4px; transition: width .4s; }
+  .stat-sub { display: flex; gap: 8px; margin-top: 8px; }
+  .stat-sub span { font-size: 12px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 4px; margin-bottom: 20px; }
+  .tab { padding: 10px; font-size: 14px; border: none; background: transparent; color: var(--text-secondary); border-radius: 10px; cursor: pointer; font-family: var(--font); display: flex; align-items: center; justify-content: center; gap: 6px; transition: all .15s; }
+  .tab.active { background: var(--bg-primary); color: var(--text-primary); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .panel { display: none; }
+  .panel.active { display: block; }
 
-<div class="app" id="appRoot" style="position:relative;min-height:500px;">
+  /* Edit mode banner */
+  .edit-banner { display: none; align-items: center; gap: 10px; padding: 10px 14px; background: #FAEEDA; border: 0.5px solid #EF9F27; border-radius: var(--radius-lg); margin-bottom: 12px; }
+  .edit-banner.show { display: flex; }
+  .edit-banner span { font-size: 13px; color: #854F0B; flex: 1; font-weight: 500; }
+  .edit-cancel { padding: 5px 12px; background: transparent; border: 0.5px solid #BA7517; border-radius: 20px; font-size: 12px; color: #854F0B; cursor: pointer; font-family: var(--font); font-weight: 500; }
+
+  .section { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; }
+  .section-title { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field label { font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; display: block; }
+  input[type=text], input[type=date], select, textarea {
+    width: 100%; padding: 10px 12px; font-size: 15px;
+    border: 0.5px solid var(--border-md); border-radius: var(--radius-md);
+    background: var(--bg-secondary); color: var(--text-primary);
+    font-family: var(--font); -webkit-appearance: none; appearance: none; outline: none;
+  }
+  input[type=text]:focus, input[type=date]:focus, select:focus, textarea:focus {
+    border-color: #1D9E75; box-shadow: 0 0 0 3px rgba(29,158,117,.12);
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  .toggle-group { display: grid; gap: 8px; }
+  .toggle-group.cols2 { grid-template-columns: 1fr 1fr; }
+  .toggle-group.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+  .tog { padding: 11px 8px; border: 0.5px solid var(--border-md); border-radius: var(--radius-md); background: var(--bg-secondary); font-size: 14px; cursor: pointer; font-family: var(--font); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; gap: 5px; transition: all .15s; }
+  .tog.sel-long  { border-color: #1D9E75; background: #E1F5EE; color: #0F6E56; font-weight: 600; }
+  .tog.sel-short { border-color: #D85A30; background: #FAECE7; color: #993C1D; font-weight: 600; }
+  .tog.sel-be    { border-color: #BA7517; background: #FAEEDA; color: #854F0B; font-weight: 600; }
+  .tog.sel-win   { border-color: #1D9E75; background: #E1F5EE; color: #0F6E56; font-weight: 600; }
+  .tog.sel-loss  { border-color: #D85A30; background: #FAECE7; color: #993C1D; font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    .tog.sel-long  { background: #0a2e24; color: #5DCAA5; }
+    .tog.sel-short { background: #2e160c; color: #F0997B; }
+    .tog.sel-be    { background: #2e2008; color: #EF9F27; }
+    .tog.sel-win   { background: #0a2e24; color: #5DCAA5; }
+    .tog.sel-loss  { background: #2e160c; color: #F0997B; }
+  }
+  .tv-wrap { position: relative; }
+  .tv-wrap input { padding-right: 32px; }
+  .tv-status { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; font-weight: 600; }
+  .tv-chip { margin-top: 8px; display: none; align-items: center; gap: 8px; padding: 10px 12px; background: #0F1928; border-radius: var(--radius-md); text-decoration: none; }
+  .tv-chip span { font-size: 12px; color: #7CB9E8; flex: 1; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .save-btn { width: 100%; padding: 15px; background: #0F6E56; color: #fff; border: none; border-radius: var(--radius-lg); font-size: 16px; font-weight: 600; cursor: pointer; font-family: var(--font); display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity .15s; }
+  .save-btn:active { opacity: .8; }
+  .save-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .save-btn.update { background: #BA7517; }
+  .cancel-btn { width: 100%; padding: 15px; background: var(--bg-secondary); color: var(--text-secondary); border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); font-size: 15px; font-weight: 500; cursor: pointer; font-family: var(--font); display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .cancel-btn:active { opacity: .8; }
+  .err { background: #FCEBEB; color: #A32D2D; border: 0.5px solid #F09595; border-radius: var(--radius-md); padding: 10px 12px; font-size: 13px; margin-bottom: 12px; display: none; }
+  .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .filter-row select { font-size: 13px; padding: 9px 10px; }
+  .trade-card { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; cursor: pointer; transition: border-color .15s; margin-bottom: 8px; }
+  .trade-card:active { border-color: var(--border-md); background: var(--bg-secondary); }
+  .tc-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+  .tc-instrument { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+  .tc-date { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .tc-result { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .tc-result.win  { background: #E1F5EE; color: #0F6E56; }
+  .tc-result.loss { background: #FAECE7; color: #993C1D; }
+  .tc-result.be   { background: #FAEEDA; color: #854F0B; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font-size: 11px; padding: 3px 8px; border-radius: 20px; background: var(--bg-secondary); color: var(--text-secondary); border: 0.5px solid var(--border); }
+  .chip.long  { background: #E1F5EE; color: #0F6E56; border-color: #9FE1CB; }
+  .chip.short { background: #FAECE7; color: #993C1D; border-color: #F5C4B3; }
+  .chip.tv    { background: #0F1928; color: #7CB9E8; border-color: #0F1928; }
+  .tc-notes { font-size: 12px; color: var(--text-secondary); margin-top: 8px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .empty { text-align: center; padding: 48px 20px; color: var(--text-secondary); }
+  .empty i { font-size: 36px; display: block; margin-bottom: 10px; opacity: .4; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--bg-primary); border-radius: 20px 20px 0 0; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding-bottom: max(env(safe-area-inset-bottom), 20px); }
+  .modal-handle { width: 40px; height: 4px; background: var(--border-md); border-radius: 4px; margin: 12px auto 4px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px 16px; }
+  .modal-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+  .modal-close { width: 32px; height: 32px; border: 0.5px solid var(--border-md); border-radius: 50%; background: var(--bg-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 16px; }
+  .modal-body { padding: 0 20px 20px; }
+  .tv-open { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #0F1928; border-radius: var(--radius-lg); text-decoration: none; margin-bottom: 16px; }
+  .tv-open span { font-size: 13px; color: #7CB9E8; flex: 1; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .detail-item { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 10px 12px; }
+  .detail-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+  .detail-val { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .modal-notes { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md); }
+  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .edit-btn { padding: 13px; background: var(--bg-secondary); color: var(--text-primary); border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); font-size: 14px; cursor: pointer; font-family: var(--font); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 500; }
+  .del-btn  { padding: 13px; background: #FCEBEB; color: #A32D2D; border: 0.5px solid #F09595; border-radius: var(--radius-lg); font-size: 14px; cursor: pointer; font-family: var(--font); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 500; }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+  .spinner.dark { border-color: var(--border); border-top-color: var(--text-secondary); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="app">
   <div class="header">
-    <h1><i class="ti ti-chart-candle" style="font-size:18px;vertical-align:-2px;margin-right:6px" aria-hidden="true"></i>Трейдинг журнал</h1>
-    <div class="sync-badge">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-chart-candle" style="font-size:20px;color:#fff"></i></div>
+      <div>
+        <h1>Трейдинг журнал</h1>
+        <p id="totalCount">зареждане...</p>
+      </div>
+    </div>
+    <div class="sync-pill">
       <div class="sync-dot" id="syncDot"></div>
-      <span id="syncText">зареждане</span>
+      <span class="sync-text" id="syncText">...</span>
     </div>
   </div>
 
-  <div class="stats-row">
-    <div class="stat-card">
+  <div class="stats-grid">
+    <div class="stat">
       <div class="stat-label">Winrate</div>
-      <div class="stat-value win" id="statWinrate">—</div>
-      <div class="winrate-bar-wrap"><div class="winrate-bar" id="winrateBar" style="width:0%"></div></div>
+      <div class="stat-val green" id="sWR">—</div>
+      <div class="wr-bar"><div class="wr-fill" id="wrFill" style="width:0%"></div></div>
     </div>
-    <div class="stat-card">
-      <div class="stat-label">Победи</div>
-      <div class="stat-value win" id="statWins">0</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Загуби</div>
-      <div class="stat-value loss" id="statLosses">0</div>
+    <div class="stat">
+      <div class="stat-label">Трейдове</div>
+      <div class="stat-val" id="sTotal">0</div>
+      <div class="stat-sub">
+        <span style="color:#1D9E75" id="sWins">0 победи</span>
+        <span style="color:var(--text-secondary)">·</span>
+        <span style="color:#D85A30" id="sLosses">0 загуби</span>
+      </div>
     </div>
   </div>
 
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('add')"><i class="ti ti-plus" aria-hidden="true"></i> Нов</button>
-    <button class="tab" onclick="switchTab('list')"><i class="ti ti-list" aria-hidden="true"></i> История</button>
+    <button class="tab active" id="tab-add" onclick="switchTab('add')">
+      <i class="ti ti-plus" style="font-size:16px"></i> Нов трейд
+    </button>
+    <button class="tab" id="tab-list" onclick="switchTab('list')">
+      <i class="ti ti-list" style="font-size:16px"></i> История
+    </button>
   </div>
 
   <div class="panel active" id="panel-add">
-    <div id="errorMsg" class="error-msg"></div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">Дата</label>
-        <input type="date" id="f-date">
+    <div class="edit-banner" id="editBanner">
+      <i class="ti ti-pencil" style="font-size:16px;color:#BA7517"></i>
+      <span>Редактиране на трейд</span>
+      <button class="edit-cancel" onclick="cancelEdit()">Откажи</button>
+    </div>
+    <div id="errMsg" class="err"></div>
+
+    <div class="section">
+      <div class="section-title">Основна информация</div>
+      <div class="row2">
+        <div class="field"><label>Дата</label><input type="date" id="fDate"></div>
+        <div class="field"><label>Инструмент</label><input type="text" id="fInstr" placeholder="EURUSD"></div>
       </div>
-      <div class="form-group">
-        <label class="form-label">Инструмент</label>
-        <input type="text" id="f-instrument" placeholder="EURUSD">
+      <div class="row2" style="margin-top:10px">
+        <div class="field">
+          <label>Таймфрейм</label>
+          <select id="fTf">
+            <optgroup label="Секунди">
+              <option>S5</option><option>S10</option><option>S15</option><option>S30</option>
+            </optgroup>
+            <optgroup label="Минути">
+              <option>M1</option><option>M2</option><option>M3</option><option>M4</option>
+              <option>M5</option><option>M6</option><option>M10</option><option>M12</option>
+              <option>M15</option><option>M20</option><option selected>M30</option><option>M45</option>
+            </optgroup>
+            <optgroup label="Часове">
+              <option>H1</option><option>H2</option><option>H3</option><option>H4</option>
+              <option>H6</option><option>H8</option><option>H12</option>
+            </optgroup>
+            <optgroup label="По-големи">
+              <option>D1</option><option>W1</option><option>MN</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field">
+          <label>Сесия</label>
+          <select id="fSession">
+            <option>Азия</option><option>Лондон</option>
+            <option>Ню Йорк</option><option>Лондон/НЙ</option><option>Друга</option>
+          </select>
+        </div>
       </div>
     </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">Таймфрейм</label>
-        <select id="f-tf">
-          <optgroup label="Секунди">
-            <option>S5</option>
-            <option>S10</option>
-            <option>S15</option>
-            <option>S30</option>
-          </optgroup>
-          <optgroup label="Минути">
-            <option>M1</option>
-            <option>M2</option>
-            <option>M3</option>
-            <option>M4</option>
-            <option>M5</option>
-            <option>M6</option>
-            <option>M10</option>
-            <option>M12</option>
-            <option>M15</option>
-            <option>M20</option>
-            <option selected>M30</option>
-            <option>M45</option>
-          </optgroup>
-          <optgroup label="Часове">
-            <option>H1</option>
-            <option>H2</option>
-            <option>H3</option>
-            <option>H4</option>
-            <option>H6</option>
-            <option>H8</option>
-            <option>H12</option>
-          </optgroup>
-          <optgroup label="По-големи">
-            <option>D1</option>
-            <option>W1</option>
-            <option>MN</option>
-          </optgroup>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Сесия</label>
-        <select id="f-session">
-          <option>Азия</option>
-          <option>Лондон</option>
-          <option>Ню Йорк</option>
-          <option>Лондон/НЙ</option>
-          <option>Друга</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Посока</label>
-      <div class="direction-toggle">
-        <button class="dir-btn long selected" id="btn-long" onclick="setDir('long')">
-          <i class="ti ti-trending-up" style="font-size:16px" aria-hidden="true"></i> Дълга
+
+    <div class="section">
+      <div class="section-title">Посока</div>
+      <div class="toggle-group cols2">
+        <button class="tog sel-long" id="btnLong" onclick="setDir('long')">
+          <i class="ti ti-trending-up" style="font-size:17px"></i> Дълга
         </button>
-        <button class="dir-btn short" id="btn-short" onclick="setDir('short')">
-          <i class="ti ti-trending-down" style="font-size:16px" aria-hidden="true"></i> Къса
+        <button class="tog" id="btnShort" onclick="setDir('short')">
+          <i class="ti ti-trending-down" style="font-size:17px"></i> Къса
         </button>
       </div>
     </div>
-    <div class="form-group">
-      <label class="form-label">Резултат</label>
-      <div class="result-toggle">
-        <button class="res-btn win selected" id="btn-win" onclick="setResult('win')">✓ Победа</button>
-        <button class="res-btn loss" id="btn-loss" onclick="setResult('loss')">✗ Загуба</button>
+
+    <div class="section">
+      <div class="section-title">Резултат</div>
+      <div class="toggle-group cols3">
+        <button class="tog sel-win" id="btnWin" onclick="setResult('win')">
+          <i class="ti ti-check" style="font-size:16px"></i> Победа
+        </button>
+        <button class="tog" id="btnBe" onclick="setResult('be')">
+          <i class="ti ti-minus" style="font-size:16px"></i> B/E
+        </button>
+        <button class="tog" id="btnLoss" onclick="setResult('loss')">
+          <i class="ti ti-x" style="font-size:16px"></i> Загуба
+        </button>
       </div>
     </div>
-    <div class="form-group">
-      <label class="form-label">TradingView линк</label>
-      <div class="tv-link-wrap">
-        <input type="text" id="f-tvlink" placeholder="https://www.tradingview.com/x/IKb5aAAB/" oninput="validateTVLink(this.value)">
-        <span class="tv-link-status" id="tvLinkStatus"></span>
-      </div>
-      <div class="tv-preview" id="tvPreview">
-        <a id="tvPreviewLink" href="#" target="_blank">
-          <span style="font-size:13px;color:#2962FF">TV</span>
-          <span id="tvPreviewText" style="flex:1;font-size:13px"></span>
-          <i class="ti ti-external-link" style="font-size:13px;color:var(--color-text-secondary)" aria-hidden="true"></i>
+
+    <div class="section">
+      <div class="section-title">TradingView</div>
+      <div class="field">
+        <div class="tv-wrap">
+          <input type="text" id="fTvlink" placeholder="https://www.tradingview.com/x/XXXXXX/" oninput="validateTV(this.value)">
+          <span class="tv-status" id="tvStatus"></span>
+        </div>
+        <a class="tv-chip" id="tvChip" href="#" target="_blank">
+          <span style="font-size:13px;font-weight:700;color:#2962FF">TV</span>
+          <span id="tvChipText"></span>
+          <i class="ti ti-external-link" style="font-size:13px;color:#7CB9E8"></i>
         </a>
       </div>
     </div>
-    <div class="form-group">
-      <label class="form-label">Бележки</label>
-      <textarea id="f-notes" placeholder="Анализ, грешки, наблюдения..."></textarea>
+
+    <div class="section">
+      <div class="section-title">Бележки</div>
+      <textarea id="fNotes" placeholder="Анализ, грешки, наблюдения..."></textarea>
     </div>
-    <button class="save-btn" id="saveBtn" onclick="saveTrade()">
-      <i class="ti ti-device-floppy" style="font-size:16px;vertical-align:-2px;margin-right:6px" aria-hidden="true"></i>Запази трейда
-    </button>
+
+    <div id="btnSingle">
+      <button class="save-btn" id="saveBtn" onclick="saveTrade()">
+        <i class="ti ti-device-floppy" style="font-size:18px"></i> Запази трейда
+      </button>
+    </div>
+    <div id="btnEdit" style="display:none" class="btn-row">
+      <button class="cancel-btn" onclick="cancelEdit()">
+        <i class="ti ti-x" style="font-size:16px"></i> Откажи
+      </button>
+      <button class="save-btn update" id="updateBtn" onclick="updateTrade()">
+        <i class="ti ti-check" style="font-size:18px"></i> Запази
+      </button>
+    </div>
   </div>
 
   <div class="panel" id="panel-list">
     <div class="filter-row">
-      <select id="filter-result" onchange="renderList()" style="flex:1">
+      <select id="filterResult" onchange="renderList()">
         <option value="">Всички резултати</option>
         <option value="win">Победи</option>
+        <option value="be">Break Even</option>
         <option value="loss">Загуби</option>
       </select>
-      <select id="filter-session" onchange="renderList()" style="flex:1">
+      <select id="filterSession" onchange="renderList()">
         <option value="">Всички сесии</option>
-        <option>Азия</option><option>Лондон</option><option>Ню Йорк</option><option>Лондон/НЙ</option><option>Друга</option>
+        <option>Азия</option><option>Лондон</option>
+        <option>Ню Йорк</option><option>Лондон/НЙ</option><option>Друга</option>
       </select>
     </div>
-    <div class="trade-list" id="tradeList">
-      <div style="text-align:center;padding:30px 20px;color:var(--color-text-secondary);font-size:14px">
-        <span class="spinner"></span> Зареждане...
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
-    <div class="modal">
-      <div class="modal-header">
-        <span style="font-weight:500;font-size:15px" id="modalTitle">Детайли</span>
-        <button class="close-btn" onclick="closeModalDirect()"><i class="ti ti-x" style="font-size:14px" aria-hidden="true"></i></button>
-      </div>
-      <div class="modal-body" id="modalBody"></div>
+    <div id="tradeList">
+      <div class="empty"><span class="spinner dark"></span></div>
     </div>
   </div>
 </div>
 
+<div class="modal-bg" id="modalBg" onclick="bgClose(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <span class="modal-title" id="modalTitle"></span>
+      <button class="modal-close" onclick="closeModal()">
+        <i class="ti ti-x" style="font-size:14px"></i>
+      </button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
 <script>
-const SUPABASE_URL = 'https://bznlgibsbjiumveglnxo.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ6bmxnaWJzYmppdW12ZWdsbnhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0NDIzNzIsImV4cCI6MjA5NjAxODM3Mn0.Mr3-TE69IuWvUA7jTjlagjCKWyiCjV3Ff1HxPUzreV4';
-const HEADERS = { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
+const SB_URL = 'https://bznlgibsbjiumveglnxo.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ6bmxnaWJzYmppdW12ZWdsbnhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0NDIzNzIsImV4cCI6MjA5NjAxODM3Mn0.Mr3-TE69IuWvUA7jTjlagjCKWyiCjV3Ff1HxPUzreV4';
+const H = { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY };
+const TV_RE = /^https:\/\/www\.tradingview\.com\/x\/[A-Za-z0-9]+\/?$/;
+const RLABELS = { win: 'Победа', loss: 'Загуба', be: 'Break Even' };
 
-let trades = [];
-let selectedDir = 'long';
-let selectedResult = 'win';
-let tvLinkValid = false;
+let trades = [], dir = 'long', res = 'win', tvOk = false, editId = null;
 
-const TV_PATTERN = /^https:\/\/www\.tradingview\.com\/x\/[A-Za-z0-9]+\/?$/;
-
-function setSyncStatus(status, text) {
-  document.getElementById('syncDot').className = 'sync-dot' + (status === 'saving' ? ' saving' : status === 'error' ? ' error' : '');
-  document.getElementById('syncText').textContent = text;
+function sync(s, t) {
+  document.getElementById('syncDot').className = 'sync-dot' + (s === 'saving' ? ' saving' : s === 'error' ? ' error' : '');
+  document.getElementById('syncText').textContent = t;
+}
+function showErr(m) {
+  const e = document.getElementById('errMsg');
+  e.textContent = m; e.style.display = m ? 'block' : 'none';
 }
 
-function showError(msg) {
-  const el = document.getElementById('errorMsg');
-  el.textContent = msg;
-  el.style.display = msg ? 'block' : 'none';
-}
-
-async function loadTrades() {
-  setSyncStatus('saving', 'зареждане');
+async function load() {
+  sync('saving', 'зареждане');
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/trades?select=*&order=created_at.desc`, { headers: HEADERS });
-    if (!res.ok) { const e = await res.json(); throw new Error(e.message || e.hint || 'Грешка'); }
-    trades = await res.json();
-    setSyncStatus('ok', 'свързан');
-    updateStats();
-    renderList();
+    const r = await fetch(`${SB_URL}/rest/v1/trades?select=*&order=created_at.desc`, { headers: H });
+    if (!r.ok) throw new Error((await r.json()).message || 'Грешка');
+    trades = await r.json();
+    sync('ok', 'свързан');
   } catch(e) {
-    setSyncStatus('error', 'грешка');
-    document.getElementById('tradeList').innerHTML = `<div class="empty-state" style="color:#A32D2D"><i class="ti ti-alert-circle" style="font-size:28px;display:block;margin-bottom:8px" aria-hidden="true"></i>${e.message}</div>`;
+    sync('error', 'грешка');
+    document.getElementById('tradeList').innerHTML =
+      `<div class="empty" style="color:#A32D2D"><i class="ti ti-alert-circle" style="font-size:32px;display:block;margin-bottom:8px"></i>${e.message}</div>`;
   }
+  updateStats(); renderList();
 }
 
-async function insertTrade(trade) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/trades`, {
-    method: 'POST',
-    headers: { ...HEADERS, 'Prefer': 'return=representation' },
-    body: JSON.stringify(trade)
-  });
-  if (!res.ok) { const e = await res.json(); throw new Error(e.message || e.hint || 'Грешка при запис'); }
-  return await res.json();
-}
+document.getElementById('fDate').value = new Date().toISOString().split('T')[0];
 
-async function deleteTrade(id) {
-  if (!confirm('Изтриване на трейда?')) return;
-  setSyncStatus('saving', 'изтриване...');
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/trades?id=eq.${id}`, { method: 'DELETE', headers: HEADERS });
-    if (!res.ok) throw new Error('Грешка при изтриване');
-    trades = trades.filter(t => t.id !== id);
-    setSyncStatus('ok', 'записано ✓');
-    setTimeout(() => setSyncStatus('ok', 'свързан'), 1500);
-    updateStats();
-    closeModalDirect();
-    renderList();
-  } catch(e) {
-    setSyncStatus('error', 'грешка');
-    alert(e.message);
-  }
-}
-
-document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
-
-function validateTVLink(val) {
-  const status = document.getElementById('tvLinkStatus');
-  const preview = document.getElementById('tvPreview');
-  const clean = val.trim();
-  if (!clean) { status.textContent = ''; preview.style.display = 'none'; tvLinkValid = false; return; }
-  if (TV_PATTERN.test(clean)) {
-    status.textContent = '✓'; status.style.color = '#1D9E75'; tvLinkValid = true;
+function validateTV(v) {
+  const s = document.getElementById('tvStatus'), c = document.getElementById('tvChip'), clean = v.trim();
+  if (!clean) { s.textContent = ''; c.style.display = 'none'; tvOk = false; return; }
+  if (TV_RE.test(clean)) {
+    s.textContent = '✓'; s.style.color = '#1D9E75'; tvOk = true;
     const id = clean.replace(/\/$/, '').split('/').pop();
-    document.getElementById('tvPreviewLink').href = clean;
-    document.getElementById('tvPreviewText').textContent = 'tradingview.com/x/' + id + '/';
-    preview.style.display = 'block';
+    c.href = clean;
+    document.getElementById('tvChipText').textContent = 'tradingview.com/x/' + id + '/';
+    c.style.display = 'flex';
   } else {
-    status.textContent = '✗'; status.style.color = '#D85A30'; tvLinkValid = false;
-    preview.style.display = 'none';
+    s.textContent = '✗'; s.style.color = '#E24B4A'; tvOk = false; c.style.display = 'none';
   }
 }
 
-function switchTab(tab) {
-  document.querySelectorAll('.tab').forEach((t, i) => {
-    t.classList.toggle('active', (i === 0 && tab === 'add') || (i === 1 && tab === 'list'));
+function switchTab(t) {
+  ['add', 'list'].forEach(x => {
+    document.getElementById('tab-' + x).classList.toggle('active', x === t);
+    document.getElementById('panel-' + x).classList.toggle('active', x === t);
   });
-  document.getElementById('panel-add').classList.toggle('active', tab === 'add');
-  document.getElementById('panel-list').classList.toggle('active', tab === 'list');
-  if (tab === 'list') renderList();
+  if (t === 'list') renderList();
 }
 
 function setDir(d) {
-  selectedDir = d;
-  document.getElementById('btn-long').classList.toggle('selected', d === 'long');
-  document.getElementById('btn-short').classList.toggle('selected', d === 'short');
+  dir = d;
+  document.getElementById('btnLong').className  = 'tog' + (d === 'long'  ? ' sel-long'  : '');
+  document.getElementById('btnShort').className = 'tog' + (d === 'short' ? ' sel-short' : '');
+}
+function setResult(r) {
+  res = r;
+  document.getElementById('btnWin').className  = 'tog' + (r === 'win'  ? ' sel-win'  : '');
+  document.getElementById('btnBe').className   = 'tog' + (r === 'be'   ? ' sel-be'   : '');
+  document.getElementById('btnLoss').className = 'tog' + (r === 'loss' ? ' sel-loss' : '');
 }
 
-function setResult(r) {
-  selectedResult = r;
-  document.getElementById('btn-win').classList.toggle('selected', r === 'win');
-  document.getElementById('btn-loss').classList.toggle('selected', r === 'loss');
+function getFormData(id) {
+  const tv = document.getElementById('fTvlink').value.trim();
+  return {
+    id: id,
+    date: document.getElementById('fDate').value,
+    instrument: document.getElementById('fInstr').value.trim().toUpperCase(),
+    tf: document.getElementById('fTf').value,
+    session: document.getElementById('fSession').value,
+    direction: dir, result: res,
+    tvlink: tv || null,
+    notes: document.getElementById('fNotes').value.trim()
+  };
+}
+
+function resetForm() {
+  document.getElementById('fInstr').value = '';
+  document.getElementById('fNotes').value = '';
+  document.getElementById('fTvlink').value = '';
+  document.getElementById('tvStatus').textContent = '';
+  document.getElementById('tvChip').style.display = 'none';
+  document.getElementById('fDate').value = new Date().toISOString().split('T')[0];
+  tvOk = false;
+  setDir('long'); setResult('win');
+}
+
+function setEditMode(on) {
+  editId = on ? editId : null;
+  document.getElementById('editBanner').classList.toggle('show', on);
+  document.getElementById('btnSingle').style.display = on ? 'none' : 'block';
+  document.getElementById('btnEdit').style.display = on ? 'grid' : 'none';
+}
+
+function startEdit(id) {
+  const t = trades.find(x => x.id === id);
+  if (!t) return;
+  closeModal();
+  editId = id;
+
+  document.getElementById('fDate').value = t.date;
+  document.getElementById('fInstr').value = t.instrument;
+  document.getElementById('fTf').value = t.tf;
+  document.getElementById('fSession').value = t.session;
+  setDir(t.direction);
+  setResult(t.result);
+
+  const tvField = document.getElementById('fTvlink');
+  tvField.value = t.tvlink || '';
+  if (t.tvlink) validateTV(t.tvlink); else { document.getElementById('tvStatus').textContent = ''; document.getElementById('tvChip').style.display = 'none'; tvOk = false; }
+
+  document.getElementById('fNotes').value = t.notes || '';
+  setEditMode(true);
+  switchTab('add');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelEdit() {
+  setEditMode(false);
+  resetForm();
 }
 
 async function saveTrade() {
-  showError('');
-  const instrument = document.getElementById('f-instrument').value.trim().toUpperCase();
-  if (!instrument) { showError('Въведи инструмент'); return; }
-  const tvRaw = document.getElementById('f-tvlink').value.trim();
-  if (tvRaw && !tvLinkValid) { showError('Невалиден TradingView линк. Формат: https://www.tradingview.com/x/XXXXXXXX/'); return; }
+  showErr('');
+  const instr = document.getElementById('fInstr').value.trim().toUpperCase();
+  if (!instr) { showErr('Въведи инструмент'); return; }
+  const tv = document.getElementById('fTvlink').value.trim();
+  if (tv && !tvOk) { showErr('Невалиден TradingView линк'); return; }
 
   const btn = document.getElementById('saveBtn');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>Записване...';
-  setSyncStatus('saving', 'записване...');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Записване...';
+  sync('saving', 'записване...');
 
-  const trade = {
-    id: Date.now(),
-    date: document.getElementById('f-date').value,
-    instrument,
-    tf: document.getElementById('f-tf').value,
-    session: document.getElementById('f-session').value,
-    direction: selectedDir,
-    result: selectedResult,
-    tvlink: tvRaw || null,
-    notes: document.getElementById('f-notes').value.trim()
-  };
-
+  const t = getFormData(Date.now());
   try {
-    const saved = await insertTrade(trade);
-    trades.unshift(Array.isArray(saved) ? saved[0] : trade);
-    setSyncStatus('ok', 'записано ✓');
-    setTimeout(() => setSyncStatus('ok', 'свързан'), 1500);
-    updateStats();
-    document.getElementById('f-instrument').value = '';
-    document.getElementById('f-notes').value = '';
-    document.getElementById('f-tvlink').value = '';
-    document.getElementById('tvLinkStatus').textContent = '';
-    document.getElementById('tvPreview').style.display = 'none';
-    document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
-    tvLinkValid = false;
-    setDir('long'); setResult('win');
-    switchTab('list');
-  } catch(e) {
-    setSyncStatus('error', 'грешка');
-    showError(e.message);
-  }
+    const r = await fetch(`${SB_URL}/rest/v1/trades`, {
+      method: 'POST', headers: { ...H, 'Prefer': 'return=representation' }, body: JSON.stringify(t)
+    });
+    if (!r.ok) throw new Error((await r.json()).message || 'Грешка');
+    const s = await r.json(); trades.unshift(Array.isArray(s) ? s[0] : t);
+    sync('ok', 'записано ✓'); setTimeout(() => sync('ok', 'свързан'), 1500);
+    updateStats(); resetForm(); switchTab('list');
+  } catch(e) { sync('error', 'грешка'); showErr(e.message); }
+  btn.disabled = false; btn.innerHTML = '<i class="ti ti-device-floppy" style="font-size:18px"></i> Запази трейда';
+}
 
-  btn.disabled = false;
-  btn.innerHTML = '<i class="ti ti-device-floppy" style="font-size:16px;vertical-align:-2px;margin-right:6px" aria-hidden="true"></i>Запази трейда';
+async function updateTrade() {
+  showErr('');
+  const instr = document.getElementById('fInstr').value.trim().toUpperCase();
+  if (!instr) { showErr('Въведи инструмент'); return; }
+  const tv = document.getElementById('fTvlink').value.trim();
+  if (tv && !tvOk) { showErr('Невалиден TradingView линк'); return; }
+
+  const btn = document.getElementById('updateBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Записване...';
+  sync('saving', 'обновяване...');
+
+  const updated = getFormData(editId);
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/trades?id=eq.${editId}`, {
+      method: 'PATCH', headers: { ...H, 'Prefer': 'return=representation' }, body: JSON.stringify(updated)
+    });
+    if (!r.ok) throw new Error((await r.json()).message || 'Грешка при обновяване');
+    const idx = trades.findIndex(x => x.id === editId);
+    if (idx !== -1) trades[idx] = { ...trades[idx], ...updated };
+    sync('ok', 'обновено ✓'); setTimeout(() => sync('ok', 'свързан'), 1500);
+    updateStats(); setEditMode(false); resetForm(); switchTab('list');
+  } catch(e) { sync('error', 'грешка'); showErr(e.message); }
+  btn.disabled = false; btn.innerHTML = '<i class="ti ti-check" style="font-size:18px"></i> Запази';
 }
 
 function updateStats() {
   const wins = trades.filter(t => t.result === 'win').length;
   const losses = trades.filter(t => t.result === 'loss').length;
-  const total = wins + losses;
-  const wr = total > 0 ? Math.round((wins / total) * 100) : null;
-  document.getElementById('statWins').textContent = wins;
-  document.getElementById('statLosses').textContent = losses;
-  document.getElementById('statWinrate').textContent = wr !== null ? wr + '%' : '—';
-  document.getElementById('winrateBar').style.width = (wr || 0) + '%';
+  const total = trades.length;
+  const wr = wins + losses > 0 ? Math.round(wins / (wins + losses) * 100) : null;
+  document.getElementById('sWR').textContent = wr !== null ? wr + '%' : '—';
+  document.getElementById('wrFill').style.width = (wr || 0) + '%';
+  document.getElementById('sTotal').textContent = total;
+  document.getElementById('sWins').textContent = wins + ' победи';
+  document.getElementById('sLosses').textContent = losses + ' загуби';
+  document.getElementById('totalCount').textContent = total + ' записани трейда';
 }
 
 function renderList() {
-  const filterResult = document.getElementById('filter-result').value;
-  const filterSession = document.getElementById('filter-session').value;
-  const filtered = trades.filter(t => {
-    if (filterResult && t.result !== filterResult) return false;
-    if (filterSession && t.session !== filterSession) return false;
+  const fr = document.getElementById('filterResult').value;
+  const fs = document.getElementById('filterSession').value;
+  const f = trades.filter(t => {
+    if (fr && t.result !== fr) return false;
+    if (fs && t.session !== fs) return false;
     return true;
   });
   const el = document.getElementById('tradeList');
-  if (filtered.length === 0) {
-    el.innerHTML = '<div class="empty-state"><i class="ti ti-mood-empty" style="font-size:32px;display:block;margin-bottom:8px" aria-hidden="true"></i>Няма записани трейдове</div>';
-    return;
-  }
-  el.innerHTML = filtered.map(t => `
-    <div class="trade-item" onclick="openModal(${t.id})">
-      <div class="trade-header">
-        <span class="trade-instrument">${t.instrument}</span>
-        <span class="trade-date">${t.date}</span>
+  if (!f.length) { el.innerHTML = '<div class="empty"><i class="ti ti-mood-empty"></i>Няма трейдове</div>'; return; }
+  el.innerHTML = f.map(t => `
+    <div class="trade-card" onclick="openModal(${t.id})">
+      <div class="tc-top">
+        <div>
+          <div class="tc-instrument">${t.instrument}</div>
+          <div class="tc-date">${t.date} · ${t.session}</div>
+        </div>
+        <span class="tc-result ${t.result}">${RLABELS[t.result] || t.result}</span>
       </div>
-      <div class="trade-meta">
-        <span class="badge ${t.direction === 'long' ? 'badge-long' : 'badge-short'}">${t.direction === 'long' ? '↑ Дълга' : '↓ Къса'}</span>
-        <span class="badge ${t.result === 'win' ? 'badge-win' : 'badge-loss'}">${t.result === 'win' ? '✓ Победа' : '✗ Загуба'}</span>
-        <span class="badge badge-tf">${t.tf}</span>
-        <span class="badge badge-session">${t.session}</span>
-        ${t.tvlink ? '<span class="badge badge-tv">TV chart</span>' : ''}
+      <div class="chips">
+        <span class="chip ${t.direction}">${t.direction === 'long' ? '↑ Дълга' : '↓ Къса'}</span>
+        <span class="chip">${t.tf}</span>
+        ${t.tvlink ? '<span class="chip tv"><i class="ti ti-chart-line" style="font-size:11px"></i> TV chart</span>' : ''}
       </div>
-      ${t.notes ? `<div class="trade-notes">${t.notes}</div>` : ''}
-    </div>
-  `).join('');
+      ${t.notes ? `<div class="tc-notes">${t.notes}</div>` : ''}
+    </div>`).join('');
 }
 
 function openModal(id) {
-  const t = trades.find(x => x.id === id);
-  if (!t) return;
-  document.getElementById('modalTitle').textContent = t.instrument + ' — ' + t.date;
-  const tvBlock = t.tvlink ? `
-    <a class="tv-chart-link" href="${t.tvlink}" target="_blank">
-      <span style="font-size:13px;font-weight:500;color:#2962FF;flex-shrink:0">TV</span>
-      <span style="flex:1">Отвори в TradingView</span>
-      <i class="ti ti-external-link" style="font-size:13px" aria-hidden="true"></i>
-    </a>` : '';
+  const t = trades.find(x => x.id === id); if (!t) return;
+  document.getElementById('modalTitle').textContent = t.instrument + ' · ' + t.date;
+  const tvB = t.tvlink ? `<a class="tv-open" href="${t.tvlink}" target="_blank">
+    <span style="font-size:13px;font-weight:700;color:#2962FF">TV</span>
+    <span>Отвори в TradingView</span>
+    <i class="ti ti-external-link" style="font-size:14px;color:#7CB9E8"></i></a>` : '';
   document.getElementById('modalBody').innerHTML = `
-    ${tvBlock}
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
-      <span class="badge ${t.direction === 'long' ? 'badge-long' : 'badge-short'}">${t.direction === 'long' ? '↑ Дълга' : '↓ Къса'}</span>
-      <span class="badge ${t.result === 'win' ? 'badge-win' : 'badge-loss'}">${t.result === 'win' ? '✓ Победа' : '✗ Загуба'}</span>
-      <span class="badge badge-tf">${t.tf}</span>
-      <span class="badge badge-session">${t.session}</span>
+    ${tvB}
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">Посока</div>
+        <div class="detail-val" style="color:${t.direction==='long'?'#1D9E75':'#D85A30'}">${t.direction==='long'?'↑ Дълга':'↓ Къса'}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Резултат</div>
+        <div class="detail-val" style="color:${t.result==='win'?'#1D9E75':t.result==='be'?'#BA7517':'#D85A30'}">${RLABELS[t.result]||t.result}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Таймфрейм</div>
+        <div class="detail-val">${t.tf}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Сесия</div>
+        <div class="detail-val">${t.session}</div>
+      </div>
     </div>
-    ${t.notes ? `<p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:14px;line-height:1.6">${t.notes}</p>` : ''}
-    <button onclick="deleteTrade(${t.id})" style="width:100%;padding:9px;background:#FCEBEB;color:#A32D2D;border:0.5px solid #F09595;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;font-family:var(--font-sans)">
-      <i class="ti ti-trash" style="font-size:14px;vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>Изтрий трейда
-    </button>
-  `;
-  document.getElementById('modalOverlay').classList.add('open');
+    ${t.notes ? `<div class="modal-notes">${t.notes}</div>` : ''}
+    <div class="modal-actions">
+      <button class="edit-btn" onclick="startEdit(${t.id})">
+        <i class="ti ti-pencil" style="font-size:15px"></i> Редактирай
+      </button>
+      <button class="del-btn" onclick="deleteTrade(${t.id})">
+        <i class="ti ti-trash" style="font-size:15px"></i> Изтрий
+      </button>
+    </div>`;
+  document.getElementById('modalBg').classList.add('open');
 }
 
-function closeModal(e) { if (e.target === document.getElementById('modalOverlay')) closeModalDirect(); }
-function closeModalDirect() { document.getElementById('modalOverlay').classList.remove('open'); }
+async function deleteTrade(id) {
+  if (!confirm('Изтриване на трейда?')) return;
+  sync('saving', 'изтриване...');
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/trades?id=eq.${id}`, { method: 'DELETE', headers: H });
+    if (!r.ok) throw new Error('Грешка');
+    trades = trades.filter(t => t.id !== id);
+    sync('ok', 'записано ✓'); setTimeout(() => sync('ok', 'свързан'), 1500);
+    updateStats(); closeModal(); renderList();
+  } catch(e) { sync('error', 'грешка'); alert(e.message); }
+}
 
-loadTrades();
+function bgClose(e) { if (e.target === document.getElementById('modalBg')) closeModal(); }
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+load();
 </script>
+</body>
+</html>
